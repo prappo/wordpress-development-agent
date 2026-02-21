@@ -1,0 +1,70 @@
+import { TabPanel } from '@wordpress/components';
+import { useI18n } from '@wordpress/react-i18n';
+import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
+
+export type TabName = 'agent' | 'terminal' | 'overview' | 'settings' | 'import-export';
+type Tab = React.ComponentProps< typeof TabPanel >[ 'tabs' ][ number ] & {
+	name: TabName;
+};
+
+function useTabs() {
+	const { __ } = useI18n();
+
+	return useMemo( () => {
+		const tabs: Tab[] = [
+			{
+				order: 0,
+				name: 'agent',
+				title: __( 'Agent' ),
+			},
+			{
+				order: 0.5,
+				name: 'terminal',
+				title: __( 'Terminal' ),
+			},
+			{
+				order: 1,
+				name: 'overview',
+				title: __( 'Overview' ),
+			},
+			{
+				order: 2,
+				name: 'import-export',
+				title: __( 'Import / Export' ),
+			},
+			{
+				order: 3,
+				name: 'settings',
+				title: __( 'Settings' ),
+			},
+		];
+
+		return tabs.sort( ( a, b ) => a.order - b.order );
+	}, [ __ ] );
+}
+interface ContentTabsContextType {
+	selectedTab: TabName;
+	setSelectedTab: ( tab: TabName ) => void;
+	tabs: React.ComponentProps< typeof TabPanel >[ 'tabs' ];
+}
+
+const ContentTabsContext = createContext< ContentTabsContextType | undefined >( undefined );
+
+export function ContentTabsProvider( { children }: { children: ReactNode } ) {
+	const tabs = useTabs();
+	const [ selectedTab, setSelectedTab ] = useState< TabName >( tabs[ 0 ].name );
+
+	return (
+		<ContentTabsContext.Provider value={ { selectedTab, setSelectedTab, tabs } }>
+			{ children }
+		</ContentTabsContext.Provider>
+	);
+}
+
+export function useContentTabs() {
+	const context = useContext( ContentTabsContext );
+	if ( ! context ) {
+		throw new Error( 'useContentTabs must be used within a ContentTabsProvider' );
+	}
+	return context;
+}

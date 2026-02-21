@@ -1,0 +1,36 @@
+diff --git a/node_modules/@php-wasm/node/index.cjs b/node_modules/@php-wasm/node/index.cjs
+index df760f8..eb378ab 100644
+--- a/node_modules/@php-wasm/node/index.cjs
++++ b/node_modules/@php-wasm/node/index.cjs
+@@ -1892,7 +1892,7 @@ async function loadNodeRuntime(phpVersion, options = {}) {
+       throw error;
+     },
+     bindUserSpace: (userSpaceContext) => {
+-      const nativeFileLockManager = (0, import_os.platform)() === "win32" ? new FileLockManagerForWindows() : new FileLockManagerForPosix();
++      const nativeFileLockManager = (0, import_os.platform)() === "win32" ? new import_universal12.FileLockManagerInMemory() : new FileLockManagerForPosix();
+       const fileLockManager = options.fileLockManager ? new import_universal12.FileLockManagerComposite({
+         nativeLockManager: nativeFileLockManager,
+         wasmLockManager: options.fileLockManager
+diff --git a/node_modules/@php-wasm/node/index.js b/node_modules/@php-wasm/node/index.js
+index 9e5cad0..c31022b 100644
+--- a/node_modules/@php-wasm/node/index.js
++++ b/node_modules/@php-wasm/node/index.js
+@@ -393,7 +393,8 @@ async function withNetworking(phpModuleArgs = {}) {
+ import {
+   loadPHPRuntime,
+   FSHelpers as FSHelpers5,
+-  FileLockManagerComposite
++  FileLockManagerComposite,
++  FileLockManagerInMemory
+ } from "@php-wasm/universal";
+ 
+ // packages/php-wasm/node/src/lib/wasm-user-space.ts
+@@ -1868,7 +1869,7 @@ async function loadNodeRuntime(phpVersion, options = {}) {
+       throw error;
+     },
+     bindUserSpace: (userSpaceContext) => {
+-      const nativeFileLockManager = platform() === "win32" ? new FileLockManagerForWindows() : new FileLockManagerForPosix();
++      const nativeFileLockManager = platform() === "win32" ? new FileLockManagerInMemory() : new FileLockManagerForPosix();
+       const fileLockManager = options.fileLockManager ? new FileLockManagerComposite({
+         nativeLockManager: nativeFileLockManager,
+         wasmLockManager: options.fileLockManager

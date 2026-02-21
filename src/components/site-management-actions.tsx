@@ -1,0 +1,53 @@
+import { __ } from '@wordpress/i18n';
+import { useI18n } from '@wordpress/react-i18n';
+import { ActionButton } from 'src/components/action-button';
+import { Tooltip } from 'src/components/tooltip';
+import { useImportExport } from 'src/hooks/use-import-export';
+
+export interface SiteManagementActionProps {
+	onStop: ( id: string ) => Promise< void >;
+	onStart: ( site: SiteDetails ) => Promise< void >;
+	selectedSite?: SiteDetails | null;
+	loading: boolean;
+}
+
+export const SiteManagementActions = ( {
+	onStart,
+	onStop,
+	loading,
+	selectedSite,
+}: SiteManagementActionProps ) => {
+	const { __ } = useI18n();
+	const { isSiteImporting } = useImportExport();
+
+	if ( ! selectedSite ) {
+		return null;
+	}
+
+	const isImporting = isSiteImporting( selectedSite.id );
+	const disabled = isImporting;
+
+	return (
+		<div className="flex gap-2">
+			<Tooltip
+				disabled={ ! disabled }
+				text={ __( "A workspace can't be stopped or started during import." ) }
+				placement="left"
+			>
+				<ActionButton
+					isRunning={ selectedSite.running }
+					isLoading={ loading }
+					onClick={ () => {
+						if ( selectedSite.running ) {
+							void onStop( selectedSite.id );
+						} else {
+							void onStart( selectedSite );
+						}
+					} }
+					disabled={ disabled }
+					buttonLabelOnDisabled={ __( 'Importing…' ) }
+				/>
+			</Tooltip>
+		</div>
+	);
+};
